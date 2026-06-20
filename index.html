@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indent Depth Simulation - Fixed V3</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <span>Indent Depth</span>
+        <div class="audio-controls">
+            <select id="language-select" aria-label="Narration language">
+                <option value="en">English</option>
+                <option value="hi" selected>Hindi</option>
+            </select>
+            <button id="btn-audio" class="audio-toggle" type="button" aria-pressed="true">Audio On</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="panel" id="left-panel" aria-label="Procedure and controls">
+            <div class="panel-header">PROCEDURE & CONTROLS</div>
+            <div class="panel-content">
+                <div class="instruction-box" id="instruction-text">
+                    <strong>वर्तमान चरण:</strong><br>मशीन चालू करने के लिए POWER ON बटन पर क्लिक करें...
+                </div>
+
+                <div class="control-slot">
+                    <button id="btn-power" type="button">POWER ON</button>
+                    <div id="tt-power" class="tooltip">Click POWER ON</div>
+                </div>
+
+                <div class="specimen-section">
+                    <strong>Specimen Selection:</strong>
+                    <div class="material-container" id="material-list">
+                        <div class="material-card" draggable="true" data-mat="UHMWPE">
+                            <div class="specimen-icon specimen-gray"></div>
+                            <span>UHMWPE</span>
+                        </div>
+
+                        <div class="material-card" draggable="true" data-mat="UHMWPE-2Al2O3">
+                            <div class="specimen-icon specimen-blue"></div>
+                            <span>UHMWPE-2Al2O3</span>
+                        </div>
+
+                        <div class="material-card" draggable="true" data-mat="UHMWPE-5Al2O3">
+                            <div class="specimen-icon specimen-orange"></div>
+                            <span>UHMWPE-5Al2O3</span>
+                        </div>
+
+                        <div id="tt-material" class="tooltip">Drag Specimen</div>
+                    </div>
+                </div>
+
+                <div class="control-slot">
+                    <button id="btn-start" type="button" disabled>START INDENTATION</button>
+                    <div id="tt-start" class="tooltip">Click START</div>
+                </div>
+
+                <div class="control-slot">
+                    <button id="btn-partial" type="button" disabled>PARTIAL UNLOAD</button>
+                    <div id="tt-partial" class="tooltip">Click PARTIAL UNLOAD</div>
+                </div>
+
+                <div class="control-slot">
+                    <button id="btn-final" type="button" disabled>FINAL UNLOAD</button>
+                    <div id="tt-final" class="tooltip">Click FINAL UNLOAD</div>
+                </div>
+
+                <div class="control-slot">
+                    <button id="btn-graph" type="button" disabled>SHOW RESULTS</button>
+                    <div id="tt-graph" class="tooltip">Click SHOW RESULTS</div>
+                </div>
+
+                <div class="history-controls" aria-label="Undo and redo controls">
+                    <button id="btn-undo" type="button" disabled>UNDO</button>
+                    <button id="btn-redo" type="button" disabled>REDO</button>
+                </div>
+
+                <hr>
+                <button id="btn-reset" type="button" class="reset-button">RESET EXPERIMENT</button>
+            </div>
+        </section>
+
+        <section class="panel" id="center-panel" aria-label="Nanoindenter stage view">
+            <div class="panel-header">NANOINDENTER STAGE VIEW</div>
+            <div id="three-container">
+                <div id="tt-drop" class="tooltip drop-tooltip">Drag specimen here</div>
+            </div>
+        </section>
+
+        <section class="panel" id="right-panel" aria-label="Output and observations">
+            <div class="panel-header">OUTPUT & OBSERVATIONS</div>
+            <div class="panel-content">
+                <div class="output-box">
+                    <div>STATUS: <span id="out-status">OFF</span></div>
+                    <div>MATERIAL: <span id="out-mat">None</span></div>
+                    <div>APPLIED MAX FORCE: <span id="out-max-force">--</span></div>
+                    <br>
+                    <div>CURRENT LOAD (&micro;N): <span id="out-load">0.00</span></div>
+                    <div>CURRENT DEPTH (nm): <span id="out-depth">0.00</span></div>
+                    <div>CONTACT DEPTH hc (nm): <span id="out-contact-depth">--</span></div>
+                    <div>HARDNESS (GPa): <span id="out-hardness">--</span></div>
+                    <div>ELASTIC MODULUS (GPa): <span id="out-modulus">--</span></div>
+                </div>
+
+                <strong>Observation Table</strong>
+                <table id="obs-table">
+                    <thead>
+                        <tr>
+                            <th>Material</th>
+                            <th>Max Load<br>(&micro;N)</th>
+                            <th>Disp. at Max Load<br>(nm)</th>
+                            <th>Max Depth<br>(nm)</th>
+                            <th>Force at Max Depth<br>(&micro;N)</th>
+                            <th>Contact Depth hc<br>(nm)</th>
+                            <th>Elastic Depth<br>(nm)</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <strong>Result Graph</strong>
+                <div id="graph-container">
+                    <span id="graph-placeholder">Uploaded load-displacement graph will be shown here after final unload.</span>
+                    <img id="result-graph-image" src="" alt="Uploaded load-displacement graph" />
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="error-modal" class="error-popup" role="dialog" aria-modal="true" aria-labelledby="error-title">
+        <h3 id="error-title">ERROR</h3>
+        <p id="error-msg">Message</p>
+        <button id="btn-error-ok" type="button">OK</button>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
